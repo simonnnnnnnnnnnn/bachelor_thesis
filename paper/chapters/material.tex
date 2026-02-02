@@ -1,0 +1,111 @@
+\chapter{Material}
+
+\section{Environment}
+
+All analyses were done on a virtual machine hosted by the German Network for Bioinformatics Infrastructure (de.NBI) \hyperlink{denbi}{[1]}. The virtual machine was of the \textit{de.NBI medium} flavor and ran the \textit{ubuntu24.04 de.NBI (2025-10-29)} image.
+All installation commands in the order of their execution are saved in the file \textit{setup\_vm.txt} in the \textit{supplement} folder. 
+
+\section{Technologies}
+
+All analyses were performed with R on the aforementioned virtual machine.
+The full list of all installed packages and their versions is provided in the file \textit{installed\_R\_packages.csv} in the \textit{supplement} folder. 
+Session information about R is provided in the file \textit{sessionInfo.txt} in the \textit{supplement} folder.
+The computational environment was archived using renv \hyperlink{renv}{[2]} for reproducibility, the snapshot is saved as \textit{renv.lock} in the \textit{supplement} folder.
+All used scripts, supplementary files (located in the supplement folder) and results can be found on \href{https://gitlab.rlp.net/SimonReuter/simon_bachelor_thesis}{GitLab}.
+
+
+\section{Expression Data}
+\begin{itemize}
+    \item Study Supplementary
+    \begin{itemize}
+        \item \hyperlink{sus1}{RNA sequencing analysis of hepatocellular carcinoma identified oxidative phosphorylation as a major pathologic feature}
+        \item \hyperlink{sus2}{Transcriptome analysis of human heart failure reveals dysregulated cell adhesion in dilated cardiomyopathy and activated immune pathways in ischemic heart failure}
+        \item \hyperlink{sus3}{Common gene expression signatures in Parkinson’s disease are driven by changes in cell composition}
+        \item \hyperlink{sus4}{Identification of epilepsy-associated neuronal subtypes and gene expression underlying epileptogenesis}
+        \item \hyperlink{sus5}{RNA-seq and Network Analysis Reveal Unique Chemokine Activity Signatures in the Synovial Tissue of Patients With Rheumatoid Arthritis}
+        \item \hyperlink{sus6}{Profound gene expression changes in the epithelial monolayer of active ulcerative colitis and Crohn’s disease}
+        \item \hyperlink{sus7}{Identification of differentially expressed genes in non-small cell lung cancer}
+        \item \hyperlink{sus8}{RNA sequencing analyses reveal novel differentially expressed genes and pathways in pancreatic cancer}
+        \item \hyperlink{sus9}{RNA editing regulates glutamatergic synapses in the frontal cortex of a molecular subtype of Amyotrophic Lateral Sclerosis}
+        \item \hyperlink{sus10}{Brain macrophages acquire distinct transcriptomes in multiple sclerosis lesions and normal appearing white matter}
+        \item \hyperlink{sus11}{A modular transcriptional signature identifies phenotypic heterogeneity of human tuberculosis infection}
+        \item \hyperlink{sus12}{Unraveling transcriptomic signatures and dysregulated pathways in systemic lupus erythematosus across disease states}
+        \item \hyperlink{sus13}{Genome wide analysis of gene expression changes in skin from patients with type 2 diabetes}
+        \item \hyperlink{sus14}{Defining early changes in Alzheimer's disease from RNA sequencing of brain regions differentially affected by pathology}
+        \item \hyperlink{sus15}{RNA-sequencing across three matched tissues reveals shared and tissue-specific gene expression and pathway signatures of COPD}
+        \item \hyperlink{sus16}{Differentially Expressed Genes and Signature Pathways of Human Prostate Cancer}
+        \item \hyperlink{sus17}{Concordance between gene expression in peripheral whole blood and colonic tissue in children with inflammatory bowel disease}
+        \item \hyperlink{sus18}{Gene expression profiling reveals potential prognostic biomarkers associated with the progression of heart failure}
+        \item \hyperlink{sus19}{Celiac disease biomarkers identified by transcriptome analysis of small intestinal biopsies}
+        \item \hyperlink{sus20}{Transcriptional landscape of psoriasis identifies the involvement of IL36 and IL36RN}
+        \item \hyperlink{sus21}{Non-parametric combination analysis of multiple data types enables detection of novel regulatory mechanisms in T cells of multiple sclerosis patients}
+        \item \hyperlink{sus22}{Identification of key pathways and genes in carotid atherosclerosis through bioinformatics analysis of RNA-seq data}
+        \item \hyperlink{sus23}{Transcriptional landscape of myasthenia gravis revealed by weighted gene coexpression network analysis}
+    \end{itemize}
+
+    \item The Cancer Genome Atlas (TCGA)
+    \begin{itemize}
+        \item \hyperlink{tcga1}{GDC TCGA Bladder Cancer (BLCA)}
+        \item \hyperlink{tcga2}{GDC TCGA Breast Cancer (BRCA)}
+        \item \hyperlink{tcga3}{GDC TCGA Bile Duct Cancer (CHOL)}
+        \item \hyperlink{tcga4}{GDC TCGA Colon Cancer (COAD)}
+        \item \hyperlink{tcga5}{GDC TCGA Esophageal Cancer (ESCA)}
+        \item \hyperlink{tcga6}{GDC TCGA Glioblastoma (GBM)}
+        \item \hyperlink{tcga7}{GDC TCGA Kidney Papillary Cell Carcinoma (KIRP)}
+        \item \hyperlink{tcga8}{GDC TCGA Liver Cancer (LIHC)}
+        \item \hyperlink{tcga9}{GDC TCGA Lung Adenocarcinoma (LUAD)}
+        \item \hyperlink{tcga10}{GDC TCGA Prostate Cancer (PRAD)}
+        \item \hyperlink{tcga11}{GDC TCGA Rectal Cancer (READ)}
+        \item \hyperlink{tcga12}{GDC TCGA Sarcoma (SARC)}
+        \item \hyperlink{tcga13}{GDC TCGA Stomach Cancer (STAD)}
+        \item \hyperlink{tcga14}{GDC TCGA Thyroid Cancer (THCA)}
+        \item \hyperlink{tcga15}{GDC TCGA Endometrioid Cancer (UCEC)}
+    \end{itemize}
+    
+    \item ExpressionAtlas
+    \begin{itemize}
+        \item \hyperlink{ea1}{RNA-seq of Th2 cells from subjects with allergic asthma allergic rhinitis or healthy non-atopic subjects}
+        \item \hyperlink{ea2}{Lung and colon transcriptome profiling of fatal COVID-19 cases,covid19 and 2 tissues vs controls}
+        \item \hyperlink{ea3}{Dynamics of the human skeletal muscle transcriptome in response to exercise training - part 1}
+        \item \hyperlink{ea4}{RNA-seq of peripheral blood monocytes in 5 non-smoking moderate to severe chronic periodontitis individuals}
+        \item \hyperlink{ea5}{RNA-seq of peripheral blood from healthy controls and established relapsing-remitting multiple sclerosis patients}
+        \item \hyperlink{ea6}{RNA-seq of blood cells from 99 systemic lupus erythematosus patients and 18 healthy controls}
+        \item \hyperlink{ea7}{RNA-seq of 21 sessile serrated colon adenoma/polyps 10 hyperplastic polyps 10 adenomas 21 uninvolved colon and 20 control colon specimens}
+        \item \hyperlink{ea8}{RNA-seq of human monocytes from subjects affected with multiple sclerosis}
+        \item \hyperlink{ea9}{RNA-seq of three brain regions from schizophrenia and bipolar disorder patients and psychiatrically normal individuals}
+        \item \hyperlink{ea10}{RNA-seq of 134 patients undergoing bowel resection for inflammatory bowel disease and controls}
+        \item \hyperlink{ea11}{RNA-seq of colorectal cancer primary tumor and adjacent colon tissue}
+        \item \hyperlink{ea12}{Identification of A Blood-based 9-hub-gene Signature for Metabolic Syndrome by Machine Learning Algorithms and Integrated Bioinformatics Analysis}
+        \item \hyperlink{ea13}{A transcriptome analysis study with the focus on the role of long non-coding RNAs in Down syndrome subjects}
+        \item \hyperlink{ea14}{Systems biology approaches reveal low-dose effects of nanoparticles}
+        \item \hyperlink{ea15}{Transcription profiling by 3'-end sequencing of whole blood from pancreatic ductal adenocarcinoma (PDAC) patients and healthy controls for PDAC diagnosis}
+        \item \hyperlink{ea16}{Transcription profiling by high throughput sequencing of Zika virus-infected human brain organoids}
+        \item \hyperlink{ea17}{RNA-seq of whole blood samples from human visceral leishmaniasis compared to samples from healthy uninfected controls}
+        \item \hyperlink{ea18}{Whole-islet RNA-sequencing analysis of human pancreas from healthy individuals and type 2 diabetes patients}
+        \item \hyperlink{ea19}{Novel kinase fusion oncogenes in post-Chernobyl radiation-induced pediatric thyroid cancers}
+        \item \hyperlink{ea20}{Transcriptome analysis reveals differential splicing events in IPF lung tissue}
+        \item \hyperlink{ea21}{Neutrophils in systemic onset Juvenile Idiopathic Arthritis display sepsis-like features which can be reverted by IL-1 blockade}
+        \item \hyperlink{ea22}{Comprehensive Analysis of Gene Expression Patterns in Friedreich’s Ataxia Fibroblasts by RNA Sequencing Reveals Altered Levels of Protein Synthesis Factors and Solute Carriers}
+        \item \hyperlink{ea23}{Whole Blood Transcriptome Profiling in Juvenile Idiopathic Arthritis and Inflammatory Bowel Disease}
+        \item \hyperlink{ea24}{Diagnosis of multisystem inflammatory syndrome in children (MIS-C) by a whole-blood transcriptional signature - differential analysis}
+        \item \hyperlink{ea25}{Transcriptomic analysis of autistic brain reveals convergent molecular pathology [high-throughput sequence data]}
+        \item \hyperlink{ea26}{RNA-seq of heart right ventricle from 22 patients with Tetralogy of Fallot and healthy individuals}
+        \item \hyperlink{ea27}{Transcription profiling by high throughput sequencing of human monocytes treated with synthetic cationic peptide IDR-1018}
+        \item \hyperlink{ea28}{miR-155 plays a crucial role in ALS and is an immune therapeutic target [RNA-Seq]}
+        \item \hyperlink{ea29}{RNA-sequencing of the brain transcriptome implicates dysregulation of neuroplasticity, circadian rhythms, and GTPase binding in bipolar disorder}
+        \item \hyperlink{ea30}{Transcription profiling by high throughput sequencing in osteoblast cultures from non-syndromic craniosynostosis bone}
+        \item \hyperlink{ea31}{Transcription profiling by high throughput sequencing of cerebral cortex after cortical stroke in humans}
+        \item \hyperlink{ea32}{Transcriptomics profiling of Alzheimer's disease reveal novel molecular targets}
+        \item \hyperlink{ea33}{RNA-seq of myotonic dystrophic and control heart samples}
+        \item \hyperlink{ea34}{RNA sequencing of purified intestinal epithelial cells from paediatric biopsies including Inflammatory Bowel Disease and healthy controls}
+        \item \hyperlink{ea35}{RNA seq experiment of Treg cells isolated from peripheral blood of patients with pulmonary sarcoidosis compared to Treg cells from peripheral blood of healthy individuals}
+        \item \hyperlink{ea36}{PSC-IBD mucosal biology}
+        \item \hyperlink{ea37}{High throughput sequencing of polyA-RNAs in HIV treated patients and healthy controls}
+        \item \hyperlink{ea38}{RNA-seq comparing transcriptome of lymphoblastic cells from FAME patients and control individuals}
+        \item \hyperlink{ea39}{Transcriptomics analysis of skeletal muscle in humans with heart failure}
+        \item \hyperlink{ea40}{RNAseq on PBMC of three patients with Familial Hemophagocytic Lymphohistiocytosis Type 5 (FHL5) and three age and sex-matched controls}
+        \item \hyperlink{ea41}{Transcriptomics analysis of skeletal muscle in type 2 diabetes patients}
+        \item \hyperlink{ea42}{Nuclear SLIC-CAGE of human cortical neurons from Cornelia de Lange Syndrome patients and control individuals}
+    \end{itemize}
+
+\end{itemize}

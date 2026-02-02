@@ -1,0 +1,570 @@
+\chapter{Results}
+
+\subsection{Missing Data}
+Since the supplementary tables of 23 publications were used alongside datasets from The Cancer Genome Atlas and the ExpressionAtlas, the available fields in the used tables varied from dataset to dataset.
+Neither The Cancer Genome Atlas datsaets nor the ExpressionAtlas datasets featured information on the patients age, False Discovery Rate or baseMean.
+The supplementary materials of many publications had more detailed information, but information on several metrics was too scarce to be used.
+Consequently, many columns have missing values and could not be included in the following analyses like originally planned.
+
+
+\begin{figure}[H]
+    \centering
+    \begin{subfigure}{0.45\textwidth}
+        \includegraphics[width=\linewidth]{figures/descriptive_statistics/piechart_na_cols_per_study.png}
+        \caption{Number of columns having missing data per original dataset}
+    \end{subfigure}
+    \begin{subfigure}{0.45\textwidth}
+        \includegraphics[width=\linewidth]{figures/descriptive_statistics/how_often_coltype_na.png}
+        \caption{Number of original datasets in which a column has no data}
+    \end{subfigure}
+    \caption{Most Datasets show missing data for multiple columns, making any work with the most affected columns impossible}
+\end{figure}
+
+\newpage
+
+\subsection{Dataset Composition}
+
+The assembled dataset features many different smaller datasets (tables from supplementary materials, TCGA and ExpressionAtlas) with many perturbations across multiple tissues.
+They fall into eight broad categories, with the categories cancers and autoimmune\_inflammatory making up more than 60\% of the dataset.
+A table detailing which perturbation falls into each category is provided in the \textit{supplement} folder and the appendix.
+
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.8\textwidth]{figures/descriptive_statistics/broad_classification_perturbations.png}
+    \caption{Number of perturbations in each perturbation category}
+    %\label{number of perturbations in each perturbation category}
+\end{figure}
+
+The distribution of Log-Fold Changes has heavy tails and displays a very clear S-shape, marking many significantly differentially expressed genes which form the basis for further analysis.
+In this case a clear deviation from a normal distribution is observed as most genes are not significantly differentially expressed, but still a lot more are significantly differentially expressed than a normal distributions assumes, which is expected as those are the genes responding to a perturbation.
+Further both tails are similar in density and deviation from the normal distribution, the dataset does not suffer from an asymmetry towards up- or downregulation.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.8\textwidth]{figures/descriptive_statistics/QQ-plot_logFC_hexbin.png}
+    \caption{QQ-Plot showing the Log-Fold Change distribution across the entire assembles dataset}
+    %\label{fig:enter-label}
+\end{figure}
+
+\newpage
+
+\section{Core Genes}
+
+Core Genes were determined using both the metric-based scoring function as well as the geometric scoring function.
+The results for both are rather similar, as can be seen by the ten highest scoring genes for each method.
+
+\subsection{Metric-based scoring}
+
+\begin{table}[h] % 'h' means place table here
+    \centering
+    \caption{Top 10 core genes produced with the metric-based scoring function}
+    \begin{tabular}{l c c c c c}
+        \toprule
+        Gene Symbol & mean rank & SD(rank) & min(rank) & max(rank) & \% iterations \\
+        \midrule
+        MMP1 & 3.01 & 2.54 & 1 & 17 & 100 \\
+        TCN1 & 6.17 & 6.02 & 1 & 45 & 100 \\
+        SLPI & 6.40 & 9.36 & 1 & 70 & 100 \\
+        CA4 & 6.46 & 9.63 & 1 & 56 & 100 \\
+        CXCL1 & 8.13 & 4.36 & 1 & 23 & 100 \\
+        S100A9 & 8.66 & 14.73 & 1 & 114 & 100 \\
+        IL1B & 16.08 & 11.28 & 4 & 77 & 100 \\
+        IL1RN & 17.68 & 21.00 & 1 & 120 & 100 \\
+        Y\_RNA & 27.25 & 20.90 & 2 & 145 & 100 \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+The identified core genes can be grouped into several categories:
+\textbf{inflammatory/immune response} (IL1B, IL1RN, CXCL1, S100A9, SLPI), \textbf{tissue remodeling} (MMP1), \textbf{metabolic enzymes} (CA4, TCN1), and \textbf{non-coding RNA} (Y\_RNA).
+
+These 10 genes show a neutrophil-dominated innate immune response, with neutrophil mobilization as a universal response mechanism. This is supported by multiple genes: CXCL1 and S100A9 are known to be involved in neutrophil recruitment \hyperlink{neutro_zhan}{(Ding et al. 2021 [3])}, \hyperlink{neutro_wiechert}{(Wiechert et al. 2012 [4])}, \hyperlink{neutro_moles}{(Moles et al. 2013 [5])} and TCN1 is a marker for neutrophil activity \hyperlink{tcn1_johnston}{(Johnston et al. 1992 [6])}.
+Further the found interleukins IL1B and IL1RN show that the analysis has captured a fundamental inflammatory circuit \hyperlink{il_weber}{(Weber et al. 2010 [7])} complete with its regulation (IL1RN) \hyperlink{il_cornut}{(Cornut et al. 2020 [8])}.
+Additionally the presence of the gene MMP1 highlights that tissue repair and remodeling, follows inflammation and immune responses, since Matrix Metalloproteinases are found in both acute and chronic wounds \hyperlink{mmp1_caley}{(Caley et al. 2015 [9])}.
+SLPI is known to be important in wound healing and regulation of preoteolysis, since a lowered expression of it impairs wound healing and furthers inflammation \hyperlink{ashcroft_slpi}{(Ashcroft et al. 2000 [10])}.
+
+Combined, these genes show an acute phase response and inflammation program characterized by neutrophil recruitment and activity, cytokine-managed inflammation, tissue remodeling and repair. Further regulatory feedback is captured as well, regulating the inflammation in order not to cause unnecessary damage itself.
+
+\subsubsection{Enrichments}
+
+No KEGG Pathway passed either the original high confidence threshold of a stability (presence in folds) greater than 0.5 and a median adjusted p-value lower than 0.05, nor did any pass a lowered threshold of a stability of 0.3 and an adjusted p-value threshold of 0.1.
+
+GO:BP Level 3 Terms were however found with the original high confidence threshold:
+Three Terms passed the filter: \textbf{Disruption of Anatomical Structure in Another Organism, Cell Killing and Ossification}.
+
+\begin{table}[h] % 'h' means place table here
+    \centering
+    \caption{enriched GO:BP Level 3 Terms for the core genes of the metric-based scoring function}
+    \begin{tabularx}{\textwidth}{X c c c}
+        \toprule
+        Term Name & folds present & stability & median padj. \\
+        \midrule
+        Disruption of Anatomical Structure in Another Organism & 30 & 1 & 9.32e-07 \\
+        Cell Killing & 30 & 1 & 5.12e-05 \\
+        Ossification & 30 & 1 & 0.007 \\
+        Biological Process Involved in Symbiotic Interaction & 30 & 1 & 0.044 \\
+        \bottomrule
+    \end{tabularx}
+\end{table}
+
+The broader GO:BO Level 3 Terms \hyperlink{amigo}{116} are not as clearly tied to immune responses, only two of the four Terms (Disruption of anatomical structure in another organism and cell killing) are directly tied to immune responses. The remaining two terms are not directly tied to immune responses or inflammation.
+
+The Core Genes obtained from the metric-based scoring function could also be enriched with PFAM \hyperlink{interpro}{[117]} Families as multiple families passed the high confidence thresholds for stability and median adjusted p-value.
+
+\begin{table}[h] % 'h' means place table here
+    \centering
+    \caption{enriched PFAM Families for the core genes of the metric-based scoring function}
+    \begin{tabularx}{\textwidth}{X c c c c}
+        \toprule
+        Family & Family ID & folds present & stability & median padj. \\
+        \midrule
+        Sodium:neurotransmitter symporter family & PF00209 & 30 & 1 & 0.008 \\
+        TIR domain & PF01582 & 30 & 1 & 0.012 \\
+        Leucine rich repeat C-terminal domain & PF01463 & 30 & 1 & 0.012 \\
+        Major intrinsic protein & PF00230 & 30 & 1 & 0.012 \\
+        Ligand-gated ion channel & PF00060 & 30 & 1 & 0.037 \\
+        TGF-beta propeptide & PF00688 & 30 & 1 & 0.044 \\
+        Reprolysin family propeptide & PF01562 & 30 & 1 & 0.037 \\
+        Interferon-induced transmembrane protein & PF04505 & 30 & 1 & 0.033 \\
+        \bottomrule
+    \end{tabularx}
+\end{table}
+
+These families are varied, but match the top core genes: PF01462 (Reprolysin family propeptide)
+captures the ``cysteine switch" which is crucial in the regulation of MMPs \hyperlink{reprolysin}{Van Wart el al. 1990 [122]}, one of which (MMP1) is the top core gene for the metric-based scoring function.
+PF00209 and PF00060 match the general inflammation and immune activation theme seen in the top core genes \hyperlink{pfam_ion_channel_immune_first}{(Jensen et al. 1999 [28])}, \hyperlink{pfam_ion_channel_immune_second}{(Feske et al. 2015 [29])}.
+Further PF01582 which is a Toll/interleukin-1 receptor homology domain matches the interleukins found in the top core genes.
+
+
+
+\subsection{Geometric scoring}
+
+\begin{table}[h] % 'h' means place table here
+    \centering
+    \caption{Top 10 core genes produced with the geometric scoring function}
+    \begin{tabular}{l c c c c c}
+        \toprule
+        Gene Symbol & mean rank & SD(rank) & min(rank) & max(rank) & \% iterations \\
+        \midrule
+        CHI3L1 & 11.01 & 16.72 & 3 & 117 & 100 \\
+        MMP1 & 12.49 & 7.04 & 1 & 38 & 100 \\
+        SAA1 & 15.16 & 36.10 & 1 & 252 & 100 \\
+        C14orf180 & 15.36 & 17.97 & 1 & 131 & 100 \\
+        MMP12 & 15.38 & 20.86 & 1 & 158 & 100 \\
+        SLC6A14 & 17.10 & 25.05 & 8 & 248 & 100 \\
+        PLA2G2A & 20.02 & 15.90 & 1 & 85 & 100 \\
+        TCN1 & 22.93 & 11.56 & 1 & 64 & 100 \\
+        MMP7 & 23.08 & 26.39 & 1 & 197 & 100 \\
+        HMGCS2 & 25.34 & 27.43 & 5 & 162 & 100 \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+The genes identified using the geometric scoring function can be grouped into the same categories, even though a few different genes were in the top 10:
+\textbf{inflammatory/immune response} (SAA1, CHI3L1, PLA2G2A), \textbf{tissue remodeling} (MMP1, MMP12, MMP7), \textbf{metabolic enzymes} (TCN1, HMGCS2, SLC6A14) and a yet \textbf{uncharacterized open reading frame} (C14orf180).
+Here some acute phase response genes were found which were not identified by the metric-based scoring method (SAA1, CHI3L1).
+Further the neutrophil signaling is far less prominent, instead the involvement of macrophages is more dominant, as both CHI3L1 and MMP12 are found at the top of the list \hyperlink{chi3l1}{(Yu et al. 2024 [11])}, \hyperlink{mmp12}{(Dean et al. 2008 [12])}.
+Besides acute phase reactions shown by SAA1 \hyperlink{saa1}{(Mohanty et al. 2025 [16])}, broad inflammation mediation is an important theme \hyperlink{pla2g2a}{(Su et al. 2016 [13])}, \hyperlink{slc6a14}{(Dejure et al. 2020 [15])}.
+Inflammatory response is further supported by the presence of HMGCS2 \hyperlink{hmgcs2}{(Martin-Adrados et al. 2023 [14])}.
+Notably three Matrix Metalloproteinases (MMPs) are found, emphasizing tissue remodeling.
+
+
+\subsubsection{Enrichments}
+
+Again no KEGG Pathway met either the original high confidence threshold (stability > 0.5, median adjusted p-value < 0.05) or the lowered threshold (stability > 0.3, median adjusted p-value < 0.1). 
+
+
+Similar to the metric-based scoring, four GO:BP Level 3 Terms were found with the original high confidence threshold:
+The Terms that passed the filter are: \textbf{Disruption of Anatomical Structure in Another Organism, Cell Killing and Biological Process Involved in Symbiotic Interaction}.
+
+\begin{table}[h] % 'h' means place table here
+    \centering
+    \caption{enriched GO:BP Level 3 Terms for the core genes of the geometric scoring function}
+    \begin{tabularx}{\textwidth}{X c c c}
+        \toprule
+        Term Name & folds present & stability & median padj. \\
+        \midrule
+        Disruption of Anatomical Structure in Another Organism & 30 & 1 & 3.99e-12 \\
+        Cell Killing & 30 & 1 & 9.57e-10 \\
+        Biological Process Involved in Symbiotic Interaction & 30 & 1 & 0.014 \\
+        Digestion & 30 & 1 & 0.034 \\
+        \bottomrule
+    \end{tabularx}
+\end{table}
+
+The found GO Terms partly match the immune response as``Disruption of anatomical structure in another organism" and ``cell killing" are found, but``biological process in symbiotic interaction" and ``digestion" can not be attributed to immune responses.
+
+The enrichment with PFAM yielded the same number of families for the metric-based scoring function at the high confidence threshold (stability greater than 0.5, median adjusted p-value lower than 0.05).
+
+\begin{table}[h] % 'h' means place table here
+    \centering
+    \caption{enriched PFAM Families for the core genes of the geometric scoring function}
+    \begin{tabularx}{\textwidth}{X c c c c}
+        \toprule
+        Family & Family ID & folds present & stability & median padj. \\
+        \midrule
+        Reprolysin family propeptide & PF01562 & 30 & 1 & 0.026 \\
+        Major intrinsic protein & PF00230 & 30 & 1 & 0.016 \\
+        Ligand-gated ion channel & PF00060 & 30 & 1 & 0.048 \\
+        UDP-glucoronosyl and UDP-glucosyl transferase & PF00201 & 30 & 1 & 0.032 \\
+        Fibrillar collagen C-terminal domain & PF01410 & 30 & 1 & 0.046 \\
+        Sodium:solute symporter family & PF00474 & 30 & 1 & 0.036 \\
+        ABC-2 family transporter protein & PF12698 & 30 & 1 & 0.047 \\
+        Ion transport protein & PF00520 & 30 & 1 & 0.043 \\
+        \bottomrule
+    \end{tabularx}
+\end{table}
+
+
+Again, the PFAM families are varied but some match the core genes found: PF01562 (Reprolysin family propeptide) which contains the sequence for the ``cystein switch" matches the three MMPs found in the top 10 core genes \hyperlink{reprolysin}{(Van Wart el al. 1990 [122])} determined by the geometric scoring function.
+Transport proteins and ion channels are the dominant group as four families fall into this category (PFPF00060, PF00474, PF12698, PF00520).
+
+\subsection{Method Comparison}
+
+Both Methods take effect size and frequency of (differential expression) into account albeit differently. Despite the top 10 genes not being exactly the same, the general picture is very consistent.
+The common theme of the top 10 core genes is a broad innate immune response, inflammation regulation and tissue remodeling.
+
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.8\textwidth]{figures/gene_level/spearman_correlation_hexbin.png}
+    \caption{Correlation of the ranks assigned by both scoring methods}
+    %\label{fig:enter-label}
+\end{figure}
+
+\subsubsection{Enrichment Comparison}
+
+No KEGG Pathway passed the original high confidence threshold or the lowered threshold, as a result no enrichment can be seen as robust and reliable result.
+
+\newpage
+
+\begin{table}[h] % 'h' means place table here
+    \centering
+    \caption{Overlap of GO:BO Level 3 Terms in the core gene enrichments}
+    \begin{tabularx}{\textwidth}{X c c}
+        \toprule
+        Term Name & padj. M1 & padj. M2 \\
+        \midrule
+        Disruption of Anatomical Structure in Another Organism & 9.32e-07 & 3.999e-12 \\
+        Cell Killing & 5.12e-05 & 1.23e-10 \\
+        Biological Process Involved in Symbiotic Interaction & 0.044 & 0.014 \\
+        \bottomrule
+    \end{tabularx}
+\end{table}
+
+Where:
+
+\begin{itemize}
+    \item $pad. M1$: median adjusted p-value metric-based core gene enrichment
+    \item $padj M2$: median adjusted p-value geometric core gene enrichment
+\end{itemize}
+
+Supporting the genes involved in immune response are the two GO Terms ``Disruption of anatomical structure in another organism" and ``cell killing" found in both enrichments. The Term ``Biological process involved in symbiotic interaction" however has not apparent connection to either the top core genes or the other GO Terms.
+
+\begin{table}[h] % 'h' means place table here
+    \centering
+    \caption{Overlap of PFAM enrichments for both scoring functions}
+    \begin{tabularx}{\textwidth}{X c c c}
+        \toprule
+        Family & Family ID & padj. M1 & padj. M2 \\
+        \midrule
+        Ligand-gated ion channel & PF00060 & 0.037 & 0.048 \\
+        Reprolysin family propeptide & PF01562 & 0.037 & 0.026 \\
+        Major intrinsic protein & PF00230 & 0.012 & 0.016 \\
+        \bottomrule
+    \end{tabularx}
+\end{table}
+
+Where:
+
+\begin{itemize}
+    \item $pad. M1$: median adjusted p-value metric-based core gene enrichment
+    \item $padj M2$: median adjusted p-value geometric core gene enrichment
+\end{itemize}
+
+The overlap of the PFAM families is small, but PF01562 is present, reinforcing the discovery of MMPs as core genes with both scoring functions. The other two families do not fit the immune response, inflammation and tissue remodeling theme even though they are found in both enrichments.
+
+
+\section{Hub Genes}
+
+The Hub Genes analysis for the top 1000 core genes found by both core genes scoring functions found regulatory hubs for either set of core genes.
+
+For the top 1000 core genes determined by the metric-based scoring function the following genes were top 15 Hub Genes by degree: \textbf{EPHB1, GABRP, TFP12, HMCN2, ELANE, LRP1B, APOB, KCNE4, EGR3, IL33, PTGS2, NR4A3, IGSF10, SLC7A11, CTSG}.
+
+The top 15 Hub Genes from the top 1000 core genes found by the geometric scoring function are not entirely similar, but a significant overlap is evident.
+Here the top Hub Genes are: \textbf{SELE, SLC5A8, TFP12, ART3, NR4A3, EGR3, CXCL10, SLC7A11, CXCL11, HMCN2, ITLN1, APOB, NEXMIF, OLFM4, IDO1}
+
+\newpage
+
+\begin{table}[h] % 'h' means place table here
+    \centering
+    \caption{Overlap of the top 15 Hub Genes found by ARACNE for core genes found by the geometric and the metric-based scoring function}
+    \begin{tabularx}{\textwidth}{X c c}
+        \toprule
+        Hub genes & rank in M1 & rank in M2 \\
+        \midrule
+        TFP12 & 3 & 3 \\
+        APOB & 7 & 12 \\
+        HMCN2 & 4 & 10 \\
+        EGR3 & 9 & 6 \\
+        NR4A3 & 12 & 5 \\
+        SLC7A11 & 14 & 8 \\
+        \bottomrule
+    \end{tabularx}
+\end{table}
+
+Where:
+
+\begin{itemize}
+    \item rank in M1, rank in M2: rank of the hub gene = position of the hub gene in the resulting list ranked by degree
+\end{itemize}
+
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=1.00\textwidth]{figures/ablaufdiagramme/aracne/aracne_geometric_hubs_improved.png}
+    \caption{ARACNE Network generated from the top 1000 core genes determined by the geometric scoring function shows the top hub genes by degree}
+    %\label{fig:enter-label}
+\end{figure}
+
+\newpage
+
+Some of the top Hub Genes obtained from both Core Genes sets are well characterized as Hub Genes or are known to be important in cellular responses, only \textbf{HMCN2} not known to fall into either category.
+\textbf{APOB} is known as a hub gene and has been named such in relation to lipoproteins \hyperlink{APOB_first}{(Weng et al. 2021 [17])} and ovarian cancer \hyperlink{APOB_second}{(Wang et al. 2022 [18])}.
+Similarly \textbf{SLC7A11} has been identified as a hub gene in multiple publications and is also a marker for hepatocellular carcinoma \hyperlink{slc7a11_first}{(Wei et al. 2022 [19])}, \hyperlink{slc7a11_second}{(Zhang et al. 2025 [20])}.
+\textbf{TFP12} and \textbf{EGR3} are not as commonly known as hub genes, but are found to be "key" regulators \hyperlink{tfp12}{(An et al. 2025 [21])}, \hyperlink{egr3_first}{(He et al. 2022 [22])} and are proven to regulate a few hundred other genes \hyperlink{egr3_second}{(Baron et al. 2015 [23])}.
+\textbf{NR4A3} is also known as a hub and  is crucial for chromatic accessibility as well as its control over the expression of other genes \hyperlink{nr4a3}{(Liu et al. 2025 [110])}
+\textbf{HMCN2} is sparsely researched compared to the other genes identified as hub genes and its biological function is not well characterized. In zebrafish a double knockdown of HMCN2 and fibulin-1 led to developmental defects \hyperlink{hmcn2_first}{(Feitosa et al. 2012 [24])}, and it emerged as a key gene associated with $CD8⁺$ T-cell infiltration and cytotoxicity in breast cancer \hyperlink{hmcn2_second}{(Zhang et al. 2021 [25])}.
+
+
+\section{Gene Set Enrichment Analysis}
+
+
+\subsection{KEGG Pathways}
+
+\begin{table}[h] % 'h' means place table here
+    \centering
+    \caption{Top 10 KEGG MEDICUS Pathways after the third consensus, ordered by NER and mean combined rank}
+    \begin{tabularx}{\textwidth}{X c c}
+        \toprule
+        Pathway & NER & mean combined rank \\
+        \midrule
+        Reference Translation Initiation & 3 & 1.17 \\
+        Reference Mitochondrial Complex UCP1 in Thermogenesis & 3 & 4.33 \\
+        Reference Electron Transfer in Complex I & 3 & 6.67 \\
+        Variant Mutation caused aberrant SNCA to Electron Transfer in Complex I & 3 & 7.67 \\
+        Variant Mutation caused aberrant TDP43 to Electron Transfer in Complex I & 3 & 7.67 \\
+        Variant Mutation inactivated PINK1 to Electron Transfer in Complex I & 3 & 9.50 \\
+        Reference origin unwinding and elongation & 3 & 10.50 \\
+        Variant Mutation caused aberrant ABeta to Electron Transfer in Complex I & 3 & 11.83 \\
+        Reference DNA replication licensing & 3 & 12.83 \\
+        Reference antigen processing and presentation by MHC class II molecules & 2 & 13.75 \\
+        \bottomrule
+    \end{tabularx}
+\end{table}
+
+Where:
+\begin{itemize}
+    \item NER: Number of Enrichment Runs with different first consensus option
+\end{itemize}
+
+\newpage
+
+These Pathways are dominated by mitochondrial respiration as Complex I is found in six of the ten Pathways, all of which are downregulated (Figure 11), showing that the cellular energy metabolism is most consistently perturbed across all the different perturbations in the assembled dataset and is broadly impacted across perturbations. 
+This theme is consistent with existing literature as Complex I and mitochondria are linked to, and can regulate whole body physiological responses \hyperlink{complex_I_first}{(Picard et al. 2015 [26])}, \hyperlink{complex_I_second}{(Han et al. 2023 [27])}. 
+Further all pathways are highly reproducible as they are present in 100\% of the folds (Figure 12).
+
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=1.0\textwidth]{figures/gsea_kegg/top10_pathways_compared.png}
+    \caption{All Complex I related Pathways show negative enrichment suggesting a downregulation of mitochondrial respiration across perturbations}
+    %\label{fig:enter-label}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=1.00\textwidth]{figures/gsea_kegg/dotplot_significance.png}
+    \caption{Complex I shows negative enrichment in 4 of the 6 associated pathways}
+    %\label{fig:enter-label}
+\end{figure}
+
+\subsection{Gene Ontology}
+
+Level 3 Biological Process Gene Ontology results are rather broad, as can be seen in the top results of the analysis.
+
+
+\begin{table}[h] % 'h' means place table here
+    \centering
+    \caption{Top 10 GO:BP Level 3 Terms after the third consensus, ordered by NER and mean combined rank}
+    \begin{tabularx}{\textwidth}{X c c c}
+        \toprule
+        Term Name & NER & mean combined rank \\
+        \midrule
+        Cell killing & 3 & 1.17 \\
+        Disruption of anatomical structure in another organism & 3 & 2.83 \\
+        Antigen processing and presentation & 3 & 4.17 \\
+        Immune effector process & 3 & 6.00 \\
+        Tissue remodeling & 3 & 7.83 \\
+        Receptor localization to synapse & 3 & 13.00\\
+        Ossification & 2 & 8.00 \\
+        Detection of stimulus & 2 & 8.25 \\
+        Digestion & 2 & 8.25 \\
+        Intermediate filament based process & 2 & 10.50 \\
+        \bottomrule
+    \end{tabularx}
+\end{table}
+
+Where:
+\begin{itemize}
+    \item NER: Number of Enrichment Runs (files) with different first consensus option
+\end{itemize}
+
+\newpage
+
+Among the ten highest ranked GO Terms \hyperlink{amigo}{[116]} three themes are supported by multiple Terms: \textbf{Immune activation and host defense} (cell killing, antigen processing and presentation, immune effector process, disruption of anatomical structure in another organism) which is upregulated across conditions (Figure 13). The second theme observed is  \textbf{tissue remodeling and ECM dynamics} (tissue remodeling, ossification, digestion) which also appears upregulated (Figure 13). Further \textbf{signaling and sensory responsiveness} (receptor localization to synapse, detection of stimulus) is found to be the third major theme, this theme however is downregulated, with the Term "Receptor localization to synapse" having by far the lowest reproducibility across folds (Figure 14). One Term (intermediate filament based process) remains outside of these themes, but is still relevant as cytoskeletal changes are linked to stress responses \hyperlink{go_filament}{(Toivola et al. 2010 [111])}.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=1.0\textwidth]{figures/gsea_go/top10_pathways_compared.png}
+    \caption{Immune activation and host defense theme is most significantly enriched and upregulated}
+    %\label{fig:enter-label}
+\end{figure}
+
+
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=1.00\textwidth]{figures/gsea_go/dotplot_significance.png}
+    \caption{Reproducibility across folds is substantially lower for "Receptor localization to synapse"}
+    %\label{fig:enter-label}
+\end{figure}
+
+\subsection{PFAM}
+
+
+
+\begin{table}[h] % 'h' means place table here
+    \centering
+    \caption{Top 10 PFAM families after the third consensus, ordered by NER and mean combined rank}
+    \begin{tabularx}{\textwidth}{X c c c}
+        \toprule
+        Family & Family ID & NER & mean combined rank \\
+        \midrule
+        Cadherin C-terminal cytoplasmic tail, catenin-binding region & PF15974 & 3 & 2.17 \\
+        Cadherin cytoplasmic C-terminal & PF16492 & 3 & 2.17 \\
+        UDP-glucoronosyl and UDP-glucosyl transferase & PF00201 & 3 & 3.17 \\
+        Ion transport protein & PF00520 & 3 & 3.33 \\
+        C-terminus of histone H2A & PF16211 & 3 & 6.17 \\
+        Neurotransmitter-gated ion-channel transmembrane region & PF02932 & 3 & 7.83 \\
+        Neurotransmitter-gated ion-channel ligand binding domain & PF02931 & 3 & 7.17 \\      
+        Keratin type II head & PF16208 & 3 & 8.17 \\
+        Olfactory receptor & PF13853 & 3 & 9.17 \\
+        Ligand-gated ion channel & PF00060 & 3 & 11.83 \\
+        \bottomrule
+    \end{tabularx}
+\end{table}
+
+Where:
+\begin{itemize}
+    \item NER: Number of Enrichments Runs with different first consensus option
+\end{itemize}
+
+\newpage
+
+The PFAM Families \hyperlink{interpro}{[117]} are very varied and not as concentrated into a few themes. Cadherin related families (PF1574, PF14962) are the most significant and are downregulated (Figure 15).
+These Cadherin related families can be linked to the Matrix Metalloproteinases found in the core gene analyses as MMPs and Cadherins are interconnected: Cadherin loss can lead to a greater expression of MMPs \hyperlink{cadherin_link}{(Lee et al. 2007 [121])}.
+Four families are related to ion channels (PF00060, PF00520, PF02931, PF02832), all of them are also found to be downregulated, this could be linked to the immune responses caused by the diseases in the dataset as ion channel expression has been found to be influenced by immune activation \hyperlink{pfam_ion_channel_immune_first}{(Jensen et al. 1999 [28])}, \hyperlink{pfam_ion_channel_immune_second}{(Feske et al. 2015 [29])}.
+The remaining four families are not connected to each other, two of them (PF16211, PF16208) are the only upregulated ones of the top 10 Families. These four do not appear to match the other results, especially PF13853 which is a family of olfactory receptors and may be an artifact (Figure 16).
+
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.8\textwidth]{figures/gsea_pfam/top10_pathways_compared.png}
+    \caption{Cadherin related Families are the most significant, ion channel related Families are donwregulated across all perturbations}
+    %\label{fig:enter-label}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=1.00\textwidth]{figures/gsea_pfam/dotplot_significance.png}
+    \caption{PF13583 (Olfactory receptor) shows little reproducibility across folds}
+    %\label{fig:enter-label}
+\end{figure}
+
+\subsection{Comparison Dataset - Core Gene Enrichment}
+
+Since only a few pathways, Terms and Families passed the threshold to be accepted as enrichments, their position and thereby rank in the list of enrichments for the full dataset reveals the core genes relationship to the most consistently enriched pathways, Terms and Families in the whole dataset.
+
+For KEGG Pathways, this however was not possible as no KEGG Pathway met the lowered threshold, thereby making any meaningful comparison impossible as pathways found with even lower thresholds can no longer be considered robust.
+
+All five GO:BP Level 3 Terms from the enrichments of the core genes were also present in the enrichment of the full dataset, showing that the full data set enrichment is able to capture the biological processes the core genes are part of.
+
+
+\begin{table}[h] % 'h' means place table here
+    \centering
+    \caption{Position of core gene GO:BP Level 3 enrichment in dataset enrichment}
+    \begin{tabularx}{\textwidth}{X c c c c}
+        \toprule
+        Term Name & DE & CE1 & CE2 & position \\
+        \midrule
+        Disruption of anatomical structure in another organism & YES & YES & YES & 2 \\
+        Cell killing & YES & YES & YES & 1 \\
+        Ossification & YES & YES & NO & 7 \\
+        Biological Process Involved in Symbiotic Interaction & YES & YES & YES & 15 \\
+        Digestion & NO & YES & YES & 9 \\
+        \bottomrule
+    \end{tabularx}
+\end{table}
+
+
+Where:
+
+\begin{itemize}
+    \item $DE$: Dataset Enrichment, shows whether the Term is present in the enrichment of the full dataset
+    \item $CE1$: Core Enrichment 1, shows whether the Term is present in the enrichment of the core genes found by the metric-based scoring function
+    \item $CE2$: Core Enrichment 2, shows whether the Term is present in the enrichment of the core genes found by the geometric scoring function
+    \item $position$: the line in which the Term is found in the Dataset Enrichment if present
+\end{itemize}
+
+\newline
+
+Only two PFAM Families (PF00060, PF01562) were shared between all three analyses, with many Families that were enriched during the core gene enrichment not being found in the whole dataset enrichment.
+PF00060 is a ligand-gated ion channel and PF01562 is a propeptide of the peptidase family M12B.
+Only one of the four ion channel related families is shared between the three enrichments.
+While being only at the 15th place in the full dataset enrichment, the family PF01562 is present, reinforcing the importance of the found Matrix Metalloproteinases.
+
+\begin{table}[h] % 'h' means place table here
+    \centering
+    \caption{Comparison of PFAM Families for dataset and core gene enrichments}
+    \begin{tabularx}{\textwidth}{X c c c c c}
+        \toprule
+        Family & Family ID & DE & CE1 & CE2 & position \\
+        \midrule
+        Sodium:neurotransmitter symporter family & PF00209 & NO & YES & NO & NA \\
+        TIR domain & PF01582 & YES & YES & NO & 14 \\
+        Leucine rich repeat C-terminal domain & PF01463 & NO & YES & NO & NA \\
+        Major intrinsic protein & PF00230 & NO & YES & YES & NA \\
+        Ligand-gated ion channel & PF00060 & YES & YES & YES & 10 \\
+        TGF-beta propeptide & PF00688 & YES & YES & NO & 27 \\
+        Reprolysin family propeptide & PF01562 & YES & YES & YES & 15 \\
+        Interferon-induced transmembrane protein & PF04504 & NO & YES & NO & NA \\
+        UDP-glucoronosyl and UDP-glucosyl transferase & PF00201 & YES & NO & YES & 3 \\
+        Fibrillar collagen C-terminal domain & PF01410 & NO & NO & YES & NA \\
+        Sodium:solute symporter family & PF00474 & NO & NO & YES & NA \\
+        ABC-2 family transporter protein & PF12698 & NO & NO & YES & NA \\
+        Ion transport protein & PF00520 & YES & NO & YES & 4 \\
+        \bottomrule
+    \end{tabularx}
+\end{table}
+
+
+Where:
+
+\begin{itemize}
+    \item $DE$: Dataset Enrichment, shows whether the Term is present in the enrichment of the full dataset
+    \item $CE1$: Core Enrichment 1, shows whether the Term is present in the enrichment of the core genes found by the metric-based scoring function
+    \item $CE2$: Core Enrichment 2, shows whether the Term is present in the enrichment of the core genes found by the geometric scoring function
+    \item $position$: the line in which the Term is found in the Dataset Enrichment if present
+\end{itemize}

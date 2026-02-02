@@ -1,0 +1,72 @@
+\chapter{Discussion}
+
+\section{Dataset}
+
+With more than 120 different individual datasets and more than 2 million entries, this dataset is suitable to answer the research question, but should be expanded for further analyses to more accurately capture new key hubs and processes.
+
+\section{Limitations Dataset}
+The assembled dataset, while being quite varied, is not close to achieving parity between perturbation categories which also could be more narrowed down to be even more precise.
+Some categories, like the response to stress which encompasses reactions to nano particles as well as physical exercise, are very widely defined and may therefore be hard to balance in the first place.
+Additions like non-chronic inflammatory diseases and infections more generally as well as environmental stresses should be added for a more comprehensive picture.
+
+\section{Core Genes}
+Both Core Gene scoring functions are valid methods, as they not only are remarkably similar despite their very different scoring approaches, but the core genes found by them are supported by existing literature and the enrichments of the top 1000 core genes. They are also internally consistent as both genes that are responsible for inflammation but also ones that are responsible for the immediate feedback and regulation of inflammation are found, proving that these are not statistical artifacts. The GO:BP terms for the top 1000 core genes matched the broad immune response and inflammation theme shown by the top ten core genes. Additionally the enrichment with PFAM Families revealed the importance of the found Matrix Metalloproteinases (MMP1, MMP7, MMP12) as PF01562 (Reprolysin family propeptide) which contains the ``cystein switch" important for MMP regulation is found in the PFAM enrichments for both sets of core genes. Further, this family was also found by the full dataset enrichment, confirming the importance of MMPs for a wide variety of perturbations.
+Aside from Matrix Metalloproteinases the gene TCN1 was found by both scoring functions and is known as a marker of neutrophil activity, making TCN1 alongside the MMPs the primary result of the core gene analysis.
+The interleukins IL1B and IL1RN however were only found by the metric-based scoring function and the matching PFAM family PF01582 (TIR domain) which is a Toll/interleukin-like receptor was also only found in the enrichment for the core genes determined by the metric-based scoring function. Their importance in inflammation regulation is well researched, but since they are only supported by one of the scoring functions they remain secondary results for this thesis.
+The high spearman correlation between the ranks assigned to the top 1000 genes by the scoring functions and the similarity in their enrichments does not allow a definitive answer as to which scoring function is superior for the task of finding core genes across a diverse gene expression dataset.
+
+\subsection{Limitations Core Gene Analysis}
+For both sets of core genes, not one KEGG Pathway passed the high confidence threshold of a stability (presence in folds) > 0.5 and median adjusted p-value < 0.05 or a lowered threshold of a stability > 0.3 and a median adjusted p-value < 0.1.
+This left a gap in the assessment of the quality of the found core genes.
+Further the focus on the top 10 core genes and the top 1000 core genes for the enrichments is arbitrary and may therefore leave some potential candidates out.
+While some PFAM families matched the core genes found, most appeared to capture highly conserved regions that have little connection to the input data or the determined core genes, like PF00060 (Ligand-gated ion channel) and PF00230 (Major intrinsic protein). 
+
+
+\section{Hub Genes}
+
+With the overlap of two networks, one from each set of core genes, two well established hub genes were found (APOB, SLC7A11) as well as other genes that are not as widely characterized as hub genes but are still recognized as key regulators.
+Among these genes that are known as key regulators or hub genes one gene was found that remains rather sparsely researched: \textbf{HMCN2}.
+This gene could represent a new candidate for a hub gene or at least a key regulator as it was identified among well established hubs using two gene sets.
+HMCN2 was found in 66 of the 121 datasets comprising the assembled dataset with a mean absolute logFC of 0.869. While this expression is not very differential, it is still substantial as key regulator usually don't show the stark changes in expression seen in genes further down the regulatory chain.
+Since this gene is comparatively sparsely researched and was already found to be a key gene in one of the publications that does exist \hyperlink{hmcn2_second}{Zhang et al. [25]} it warrants further research to confirm the results of this thesis and to potentially uncover an important gene in cellular regulation.
+
+
+\section{Limitations Hub Genes Analysis}
+Since ARACNE was run on two sets of genes with the highest \textit{core scores} and only the overlap of the top ten genes by degree were compared to existing literature, some candidates may be missed.
+Further the input for this analysis were two sets of 1000 genes with the core gene scores from many different experiments. This led to a rather high network density which may be a problematic.
+
+
+\section{Full Dataset Enrichment}
+The KEGG Pathways that were most consistently enriched across the entire dataset were remarkably uniform and clearly identified mitochondrial respiration, especially Complex I as a key element involved in responses regardless of the specific perturbation.
+Literature supports this finding as mitochondria are not only known to regulate whole body responses, but Complex I specifically has also been linked to stress responses.
+This agreement with existing literature validates the method with which the enrichments were determined.
+The very clear dominance of Complex I related pathways among the top 10 most consistently enriched pathways highlights the importance of Complex I and mitochondrial respiration across perturbations that at first glance may not appear to be directly influenced by it.
+GO Biological Process Level 3 Terms found most consistently enriched across the full dataset
+are far more broad, but still match the overall theme both sets of top 10 core genes have. Naturally the GO Terms found in the enrichments of the top 1000 core gene sets also align well with the GO Terms of the full dataset enrichment.
+The only exception is the Sensory and Signaling aspect shown in the full dataset enrichment which is not directly seen in the core gene sets or their enrichments.
+The full dataset enrichment with PFAM Families identified two families related to Cadherins among the most consistently enriched families across the dataset: PF15974 (Cadherin C-terminal cytoplasmic tail, catenin-binding region) and PF16492 (Cadherin cytoplasmic C-terminal) which match the determination of MMPs as core genes as Cadherins are known to influence MMP expression.
+Further the family PF01562 (Reprolysin family propeptide) is found at the 15th position in the enrichment which matches the enrichment of both core gene sets and the determined core genes as well, reinforcing Matrix Metalloproteinases as core genes.
+
+
+\subsection{Limitations Full Dataset Enrichment}
+As no core gene enrichment yielded any KEGG Pathways with acceptable adjusted p-values no comparison was possible with either enrichment. This leaves the KEGG pathways unconfirmed by any other analysis, diminishing their value.
+While the GO Terms broadly support the found core genes, they lack the specificity of the KEGG Pathways and PFAM Families and only a very generalized analysis is possible.
+The PFAM Families instead are very specific but have comparatively few overlaps, between the enrichments of both core gene sets only three families overlapped and the top 10 families of the full dataset enrichment only had two families overlapping with the families from the core gene enrichments. Further most of these families captured highly conserved domains rather than families matching the found core genes: PF13853 (Olfactory receptor), PF00201 (UDP-glucoronosyl and UDP-glucosyl transferase) and the ion channels PF00060, PF00520, PF02932, PF02931 were among the most consistently enriched families.
+While the ion channels can be upregulated due to immune activation this does not appear to be the case here as the they are found to be downregulated (Figure 15).
+
+
+
+
+\section{Conclusion}
+Both Core Gene scoring functions appear equal despite their very different approaches.
+the Matrix Metalloproteinases MMP1, MMP7 and MMP12, as well as TCN1 are determined to be core genes as they were either found in the top 10 of both sets of core genes or are supported by multiple enrichments. Additionally a candidate for a hub gene has been discovered: HMCN2, which warrants further research into this gene as it is comparatively sparsely researched.
+Further whole dataset enrichment with KEGG emphasizes the importance of Complex I and mitochondrial respiration across perturbations which has not been discovered by any other method but is remarkably internally consistent.
+
+
+\section{Outlook}
+
+Following the results seen in the analyses a few directions for future improvements and research emerge: KEGG Pathway enrichment for the core genes has not produced any results, even with lowered thresholds, more work in this direction is in order to either confirm or reject the very clear mitochondrial respiration theme found in the full dataset enrichment and to compare these enrichments to the found core genes and other enrichments.
+Further GO Terms on level 4 should be looked at as the Level 3 Terms have proven to be rather broad for this analysis.
+The PFAM enrichment could also use some refinements as the overlaps have been small.
+Further, the found core genes could be traced through the dataset and be analyzed deeper to investigate if they are more prevalent in any perturbation category.
+Finally the hub gene candidate HMCN2 warrants deeper research as it was robustly found among hub genes and key regulators. This however would necessitate entirely new analyses and other datasets.

@@ -1,0 +1,5 @@
+"ID","description","found_in_dataset","dataset_row"
+"GOBP_DISRUPTION_OF_ANATOMICAL_STRUCTURE_IN_ANOTHER_ORGANISM","Disruption of Anatomical Structure in Another Organism",TRUE,2
+"GOBP_CELL_KILLING","Cell Killing",TRUE,1
+"GOBP_OSSIFICATION","Ossification",TRUE,7
+"GOBP_BIOLOGICAL_PROCESS_INVOLVED_IN_SYMBIOTIC_INTERACTION","Biological Process Involved in Symbiotic Interaction",TRUE,15

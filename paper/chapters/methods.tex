@@ -1,0 +1,402 @@
+\chapter{Methods}
+
+This thesis does not aim to explain established methods in detail, detailed information about their function can be accessed using the references included at the end of this thesis.
+
+\section{Gene Expression Dataset}
+
+The Dataset required to analyze underlying Genes and biological functions not specific to any single condition was assembled from three main sources.
+The first source were supplementary files from publicly available gene expression studies providing tables with clear binary comparisons.
+Secondly datasets part of ``The Cancer Genome Atlas (TCGA)" form the second major source of gene expression data. 
+The ExpressionAtlas is the third source of datasets for this thesis.
+Here datasets with a clear binary experiment design were selected.
+
+Datasets from these sources were selected to have a wide variety of perturbations and tissues including neoplastic, neurodegenerative, inflammatory, autoimmune and metabolic conditions as well as tissues ranging from various blood samples, soft tissues, organs and muscles.
+
+This dataset will be referred to as "assembled dataset" to distinguish it from the individual datasets it is made up of.
+
+\subsection{Structure}
+
+The Dataset was set up as a singular large table to make further analyses easier, especially since gene expression data is usually formatted as tables.
+
+Besides the well established metrics like log2FoldChange I introduced two columns to identify and order the dataset for the following analyses.
+Each Publication, TCGA dataset and ExpressionAtlas dataset is given its own \textit{study\_id}.
+Since all of them can have multiple tables or multiple conditions per table a \textit{dataset\_id} was introduced to mark all unique tissue-perturbation combinations in a study.
+
+\subsection{Publication Supplementary Material}
+
+The provided supplementary material of existing publications is very heterogenous, each File had to be approached differently. File Formats, formatting within files and the amount of provided data vary enormously between journals.
+In total 23 publications were selected and their supplementary files were used to build the dataset for this analysis. A comprehensive list of the sources of the supplementary files, complete with URLs and descriptions which files and sheets of these files can be found in the supplement folder.
+
+\subsection{The Cancer Genome Atlas}
+
+Datasets from The Cancer Genome Atlas produced with the GDC Pipeline \hyperlink{gdc_pipe}{[120]} were selected. From these 15 Datasets the STAR counts were chosen as TCGA does not provide Fold Changes. These STAR counts were then processed using limma \hyperlink{limma}{Ritchie et al. [113]} to get logFCs for downstream analyses.
+
+
+\subsection{ExpressionAtlas}
+
+From the ExpressionAtlas I selected 42 datasets with suitable experiment designs.
+Since ExpressionAtlas provides log-Fold changes no further processing was necessary.
+
+\section{Stability Analysis}
+
+In order to eliminate effects caused by a single influential dataset a stability analysis method was developed so multiple tests can be run on subsets of the assembled dataset.
+This was done since some genes were observed to have extreme outliers in single datasets that could distort the analysis.
+
+
+\subsubsection{Sampling}
+The key feature of this method is that the sampling does not happen at the row level, like bootstrapping traditionally does, but rather at the dataset level.
+This higher-level sampling was chosen due to the hierarchical nature of the created dataset:
+It is composed of more than 120 smaller datasets, each having its own tissue-perturbation combination, and genes within a dataset are a combined set of measurements for that specific combination. 
+This sampling approach ensures proper generalizability, since genes that get the highest combined scores across folds robust and rise to the top irrespective of the chosen set of datasets.
+
+
+\subsubsection{Coverage}
+The coverage was set to 80\% of the number of datasets, ensuring that each iteration has sufficient statistical power, but is small enough so that each iteration sees a substantially different combination of datasets.
+Datasets were chosen with no replacement, unlike a traditional bootstrap which allows replacement, so that on combination would appear twice to avoid double-counting effects from large or otherwise influential datasets.
+
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=1.0\textwidth]{figures/ablaufdiagramme/stability_analysis_framework.png}
+    \caption{Structure of the Stability Analysis Method}
+    %\label{fig:enter-label}
+\end{figure}
+
+\section{Core Genes}
+
+\subsection{Definition}
+
+For this Thesis, "Core Genes" were defined as genes that are substantially differentially expressed across a wide variety of datasets.
+With their differential expression independent of any specific condition, these genes are assumed to be involved in underlying cellular response mechanisms and regulatory processes.
+
+
+\subsection{metric-based scoring}
+
+The metric based scoring calculates a score for every gene in the dataset using the following formula:
+
+\[
+\mathrm{score}_g
+= f_g \cdot \log_2\!\bigl(1 + m_g\bigr)
+\]
+
+Where: 
+\begin{itemize}
+    \item $f_g:$ frequency of gene $g$
+    \item $m_g:$ being the median absolute log Fold-Change of gene $g$
+\end{itemize}
+
+The score was deliberately designed to prioritize frequency over absolute effect size in order to reward consistency of differential expression over effect sizes. This was done to align the scoring method with the stated goal of finding underlying core genes and mechanisms, so genes that are involved in responses to various conditions.
+Many genes have very significant differential expressions for a few conditions, but are rather specific to a few conditions, so penalizing that is of great importance.
+
+\newpage
+\subsection{geometric scoring}
+
+The geometric scoring method uses a different approach.
+Here genes are treated as vectors in a multidimensional space. The absolute values are taken as the direction of the significant expression is irrelevant, only the substantial response across many conditions is.
+Therefore a gene vector is defined as:
+
+\[
+d_g = (|logFC_{g, 1}|, |logFC_{g, 2}|, ..., |logFC_{g, N}|)
+\]
+\newline
+An optimal vector, so one that would be the ideal core gene is a vector with equally strong  absolute differential expression across all conditions, since this would mean that this gene is strongly differentially expressed and therefore involved in regulatory responses across all researched conditions.
+Therefore the "ideal" core genes gene vector $d_g$ is defined as:
+
+\[
+d_{i} = (1, 1, ..., N)
+\]
+\newline
+All other genes are evaluated by comparing the closeness of their gene vector $d_g$ to that of the ideal gene vector $d_i$, since the closer a gene vector is to the ideal gene vector the more uniform its absolute expression is.
+
+The consistency of the absolute expression is calculated using the cosine similarity:
+
+\[
+cos(\alpha_g) = \frac{d_g * d_i}{||d_g|| * ||d_i||}
+\]
+\newline
+The second aspect to the geometric score is the effect size, capturing how differentially the gene is expressed across all conditions.
+Since genes are treated as vectors, the magnitude of the effect corresponds to the length of the vector which is defined as:
+
+\[
+d_g = \sqrt{\sum |logFC_{g, i}|^2}
+\]
+\newline
+In order to get a single score with which genes can be ranked by, the cosine similarity and the magnitude of the effect are multiplied:
+
+\[
+\mathrm{core\_score_g} = ||d_g|| * cos(\alpha_g) = \frac{\sum_i||logFC_{g, i}||}{\sqrt{N}}
+\]
+
+\subsection{Stability Analysis Integration / Implementation}
+
+Both scoring methods are applied within the stability analysis method described above.
+Here the "Analysis Function" is either the metric-based scoring function or the geometric scoring function.
+Consequently there are results for each iteration which are then aggregated.
+
+
+\begin{figure}[H]
+    \centering
+    \begin{subfigure}{0.45\textwidth}
+        \includegraphics[
+            height=0.8\textheight,
+            keepaspectratio
+        ]{figures/ablaufdiagramme/stability_custom.png}
+        \caption{gene analysis using custom scoring function}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}{0.45\textwidth}
+        \includegraphics[
+            height=0.8\textheight,
+            keepaspectratio
+        ]{figures/ablaufdiagramme/stability_geometric.png}
+        \caption{gene analysis using geometric scoring function}
+    \end{subfigure}
+    \caption{Workflow fo the core gene analysis pipeline}
+\end{figure}
+
+\subsubsection{Metrics / Aggregation}
+
+After \textit{N} iterations combined metrics from the scores of each iteration are computed:
+
+\begin{itemize}
+    \item number iterations present: times a gene is observed across iterations
+    \item mean\_rank: mean of ranks across iterations
+    \item sd\_rank: standard deviation of a genes rank fluctuation across iterations
+    \item mean\_score: mean of score the scoring functions assign
+    \item sd\_score: standard deviation of a genes score
+    \item min\_rank: minimum rank across iterations
+    \item max\_rank: maximum rank across iterations
+    \item pct\_iterations: \% of iterations a gene is observed in
+\end{itemize}
+
+The top genes ordered by mean\_rank are deemed to be core genes, as they show the most consistent differential expression for multiple tissues and perturbations.
+
+
+\subsection{Enrichment}
+
+For the top 1000 genes by mean\_rank, enrichment analyses were performed using KEGG MEDICUS, Gene Ontology Biological Process Level 3 Terms and PFAM Families.
+Here only an overrepresentation analysis (ORA) was done as I wanted to answer the binary question whether the enrichments generated from the core genes would match the enrichments of the entire dataset.
+Furthermore the usual GSEA methods like clusterProfiler \hyperlink{clusterProfiler}{Yu et al. [115]}and fgsea \hyperlink{fgsea}{Korotkevich et al. [114]} need data that is not existent here: they both rank genes by their expression and find enrichments for the very top and bottom of that list. This is main problem: each core gene appears multiple times in the dataset, so the logFCs must have been averaged using means or medians (GSEA does not accept duplicate entries for genes), which would majorly distort any analysis as logFCs with -5 and 5 would just average out to 0.
+The other option however is not much better as the mean\_rank metric of the core gene analysis could have been used, but this metric only has positive values so only the top half of the list would be enriched. This would mean using GSEA in a way it was not really supposed to be used.
+For these reasons I decided to only use a bootstrapped ORA, which uses Fishers Exact Test, on the core genes with the entire dataset as the universe.
+
+\subsubsection{Implementation}
+
+Unlike the core genes analysis itself enrichment of the found core genes does not use the stability analysis method, since here only a small subset of all genes, generated from expression data of the entire dataset exists.
+However outsized effects caused by a single gene still needed to be mitigated, so a traditional bootstrap approach was used: $N$ 80\% subsets of the top 1000 genes by their mean\_rank were randomly selected for each fold.
+Results from all $N$ folds were then aggregated and filtered for stability (50 \% folds presence, so $stability > 0.5$) and median adjusted p-value $ < 0.05$.
+For KEGG Pathways MSigDB \hyperlink{msigdb}{Liberzon et al. [118]} was used as the database, from which the Pathways were taken using the \textbf{category C2} and the \textbf{subcollection CP:KEGG\_MEDICUS}.
+GO Terms were also taken from MSigDB, here the \textbf{category C5} was used and the \textbf{subcollection GO:BP}, these were then filtered for level 3 Terms.
+PFAM families could not be obtained from MSigDB, so all PFAM entries were downloaded using biomaRt \hyperlink{biomaRt}{Huber et al. [119]} and then filtered for families.
+
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.8\textwidth]{figures/ablaufdiagramme/core_enrichment.png}
+    \caption{Flowchart of the Hub Genes Pipeline}
+    %\label{fig:enter-label}
+\end{figure}
+
+
+
+
+\subsection{Method Comparison}
+
+As two different scoring functions were used to determine which genes are "core genes", the similarity of the resulting ranks they assigned to genes were compared using Spearmans Correlation Coefficient.
+
+
+
+\section{Hub Genes}
+
+Following the determination of the ``core genes" of the assembled dataset, universally responsive genes are established but information about these genes roles in coordinated responses remains lacking.
+Therefore Hub Genes are determined to find genes that are not just responsive but also highly coordinated.
+This step is taken after the determination of the core genes because it not only drastically lowers the multiple testing burden, but also increases the statistical power of each edge and focuses network inference on genes whose differential expression is reproducible across tissues and perturbations.
+
+\subsection{Definition}
+
+In this thesis Hub Genes are defined as genes connected to many other genes, thereby being central to any cellular regulation and response as they sit at key regulatory positions influencing the expression patterns of many other genes.
+Hub Genes are identified by the amount of direct connections they have to other genes, since genes with many connections are expected to be central to cellular responses.
+
+\subsection{ARACNE}
+
+The Algorithm for the Reconstruction of Accurate Celluluar Networks (ARACNE) \hyperlink{aracne_paper}{Margolin et al. [112]} algorithm was chosen to solve a big problem that appears when looking at gene expression data: Some genes "move together" but their relationships remain unclear.
+This phenomenon can be caused by many factors like a direct interaction where one gene directly regulated another, it could be an indirect interaction where there are intermediates between two genes appearing to be "moving together" or two genes could both be responding to a signal further upstream and not influence each other at all.
+
+ARACNE is a good fit for this task as it captures linear and non-linear relationships and works without directionality regarding the expression, which makes it robust to mixed experiment designs.
+In the context of the assembled dataset, each subset with its own tissue and perturbation acts like a ``snapshot" of the systems (or part thereof) behaviour in different situations.
+
+\subsubsection{Mutual Information (MI)}
+Relationships are captured by Mutual Information (MI) which suits biological data well as their relationships are often not linear: a transcription factor might not show any effect until a certain threshold is reached and only then be activated.
+Mutual Information is defined as:
+
+\[
+I(X;Y) = \sum_{x,y}p(x,y) * log \frac{p(x,y)}{p(x)p(y)}
+\]
+
+Where
+\begin{itemize}
+    \item $X$: logFCs of gene X across all datasets
+    \item $Y$: logFCs of gene Y across all datsets
+    \item $p(x)$: probability distribution of gene X
+    \item $p(y)$: probability distribution of gene Y
+    \item $p(x, y)$: joint probability distribution of genes X and Y
+\end{itemize}
+
+
+\subsubsection{Data Processing Inequality (DPI)}
+A simplified regulatory chain may look like this:
+
+$A \to B \to C$
+
+According to Information theory, information can never be gained, only lost as it passes through intermediaries in a Markov-chain, this is the key aspect of ARACNE and defines the DPI:
+
+\[
+I(A;C) \leq min(I(A;B), I(B,C))
+\]
+
+Where
+\begin{itemize}
+    \item $I(A;C)$: Mutual Information between $A$ and $C$
+\end{itemize}
+
+The \textit{Mutual Information} of $A$ and $C$ can never exceed the \textit{MI} of either direct links.
+
+ARACNE exploits this fact by comparing the pairwise \textit{MI} of gene triplets and prunes edges with an \textit{MI}that is substantially lower than the \textit{MI} of the other two edges, as the edge with the low \textit{MI} is deemed to be an indirect connection.
+The threshold for the pruning of an edge is controlled by the $eps$ parameter.
+
+\subsection{Identification of Hub Genes}
+
+Hub Genes will then be identified by the amount of direct connections they have to other genes, they are expected to be master regulators controlling many downstream genes, signaling hubs that are central to important pathways or stress response coordinators that are involved in a multitude of different responses to a variety of perturbations.
+
+\subsection{Implementation}
+
+The Hub Gene Determination makes use of ARACNE as described using the packages [packagenames here].
+First the file containing genes with their scores from the Core Gene Analysis is filtered for protein-coding genes.
+After filtering the top 1000 genes by mean\_rank from the Core Gene Analysis are selected and their average absolute logFC is extracted from the original dataset.
+These genes are then filtered for variance: zero-variance genes are excluded, because Mutual Information can not be be calculated for genes with zero variance as there is no information content for a gene with no variance, further zero variance equals no biological signal so including any such gene would only add computational cost without providing any information.
+Then ARACNE is run with the eps parameter set to 0.01, $MI$ values are filtered for the top 50\%.
+After this a graph is constructed and the centrality metrics are calculated.
+
+\begin{itemize}
+    \item degree: number of direct connection
+    \item betweenness: number of times a gene sits on the shortest path between gene pairs
+    \item closeness: inverse average shortest path distance to all genes
+\end{itemize}
+
+
+
+
+\section{Gene Set Enrichment Analysis}
+
+Gene Set Enrichment Analysis was performed similarly for KEGG Pathways, Gene Ontology Biological Processes and PFAM Families.
+
+The Pipeline is broadly organized in three distinct elements: first the stability analysis setup and assignment of subsets to individual folds, second the enrichment with clusterProfiler, fgsea, limma::cameraPR and enricher of each individual dataset and the consensus between their results, the second consensus which combines the findings of all datasets within one iteration / fold.
+
+
+The Stability Analysis Method is the same as was used for the core genes analysis. It splits the large datasets into $N$ subsets each containing 80\% of the total datasets, each of which has its own tissue and perturbation.
+Again, replacement is not permitted to avoid double-counting of influential datasets which could distort the results.
+
+
+\subsection{KEGG}
+
+For the KEGG Pathways MSigDB was used as the source database. From MSigDB, the \textbf{category C2} and the \textbf{subcollection CP:KEGG\_MEDICUS} were used to obtain the Pathways.
+For the KEGG enrichment 10 folds were run since more folds would have stretched the runtime into multiple days.
+
+
+\subsection{Gene Ontology}
+
+Gene Ontology was focused on biological processes as they are closest to the chosen research question. Because of GOs hierarchical structure the amount of fitting terms can quickly become too large to meaningfully process so GO:BP Terms were filtered for level 3 terms.
+All GO Terms were taken from msigdb \textbf{category C5}, \textbf{subcollection GO:BP}.
+Similar to the KEGG enrichment 10 folds are used to obtain robust Level 3 GO:BP Terms. 
+
+
+\subsection{PFAM}
+Pfam Families were taken from biomaRt \hyperlink{biomaRt}{Huber et al. [119]} as they are not available in MSigDB.
+All Notations were loaded, cached locally using an rds file and filtered for Families.
+Similar to the GO and KEGG enrichments only 10 folds were used in the PFAM enrichment as the runtime was already significantly longer than for GO and KEGG.
+
+
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.8\textwidth]{figures/ablaufdiagramme/dataset_enrichment.png}
+    \caption{Structure of the full dataset enrichment pipeline}
+    %\label{fig:enter-label}
+\end{figure}
+
+
+
+\subsection{Enrichment}
+
+This part is performed on each small dataset and runs the enrichments with clusterProfiler::GSEA, fgsea::fgseaMultilevel, limma::cameraPR and clusterProfiler::enricher.
+Follwoing the enrichments the results of the four methods are formatted to achieve a uniform structure, this applies to KEGG, GO and PFAM enrichments.
+
+\subsubsection{clusterProfiler}
+
+For the enrichment the function clusterProfiler::GSEA was used, p-values are adjusted with the Benjamini-Hochberg correction.
+
+\subsubsection{fgsea}
+gsea::fgseaMultilevel internally adjusts p-values using the Benjamini-Hochberg correction, so correction was neither specified nor added after the enrichment.
+
+\subsubsection{limma::cameraPR}
+Similar to fgsea cameraPR also has an internal correction, it however uses FDR to adjust p-values, an inter gene correlation of 0.05 was set.
+Since cameraPR does not provide an enrichment score a approximation was calculated:
+For each pathway the mean logFC was calculated for all genes in that pathway.
+This differs from a real enrichment score which is based on a weighted running sum, while the approximation here is just the average effect size of genes in the set.
+
+\subsubsection{enricher}
+The overrepresentation analysis is done using clusterProfiler::enricher, which uses a hypergeometric test internally, p-values were adjusted with the Benjamini-Hochberg correction.
+
+
+
+\subsection{First Consensus}
+
+Each methods results are formatted to be more easily compared, after which a consensus is formed. Here, three methods of differing strictness are employed to gauge which pathways are more robust and which ones only appear when filtering is more permissive.
+
+\subsubsection{optimistic}
+The optimistic first consensus looks at the p-values produced by the enrichments of all four enrichment methods, of every pathway, term or family. If one of the four p-values from any method is below 0.05 the pathway, term or family is accepted, making this method very permissive and susceptible to effects by the enrichment methods.
+
+\subsubsection{conservative}
+
+This second consensus option is more restrictive as it takes the highest p-value of the four methods of each pathway, term or family. Enrichments are only accepted if the highest p-value is lower than the threshold of 0.05, making this method very robust against specific effects caused by the enrichment methods.
+
+
+\subsubsection{Ensemble}
+
+The Ensemble consensus option uses majority voting to determine which pathways, terms and families are robustly enriched. Each of the four enrichment methods p-values determine the vote for that method, if the p-value is below 0.05 the method votes to accept that enrichment.
+A 3/4 majority is the necessary threshold to accept an enrichment, making this option quite conservative , but more permissive to singular high p-values caused by one enrichment methods peculiarities.
+
+
+\subsection{Second Consensus}
+
+The second consensus combines the enrichments of each dataset in a fold to form a result for the entire fold.
+This consensus uses fishers combined probability test to make a synthesis of all the p-values for each pathway, term or family from all the datasets with a threshold of 0.05.
+Fishers Method was chosen for this task as it is robust towards heterogeneity, meaning different effect sizes and directions are irrelevant. Since the datasets were deliberately chosen to be very diverse it was expected that not every dataset will even show the same pathways, much less have similar p-values for them. Fisher Method however handles that elegantly as pathways that are seen less often are granted fewer degrees of freedom.
+
+
+\subsection{Third Consensus}
+
+As there are three options for the first consensus and each run only uses one of these methods, the results determined by the second consensus are still heavily influenced by the strictness of the first consensus.
+To alleviate that, the third consensus takes the results of three analyses, each with a different first consensus option and calculates two metrics:
+
+\begin{itemize}
+    \item stability: count of folds a pathway appears in
+    \item significance: median of fishers combined p-value (from the second consensus) across all folds
+\end{itemize}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.75\textwidth]{figures/ablaufdiagramme/third_consensus.png}
+    \caption{Structure of the third consensus pipeline}
+    %\label{fig:enter-label}
+\end{figure}
+
+Finally the mean of both scores is taken to get a mean combined rank of the most enriched Pathways, Terms and Families.
+Since  there are 3 first consensus options the pipeline can be executed with the results are ordered by their presence in results from three runs with different first consensus options and the mean combined rank.
+
+
+
+\section{Enrichment Comparison}
+
+Following the analysis of the top KEGG Pathways, GO:BP Level 3 Terms and PFAM Families of the entire dataset to see which biological functions are consistently responding to a wide variety of perturbations and the enrichment of the Core Genes, the results of both are compared to see whether they would yield similar enrichments.
+For a simple comparison the enrichments for the Core Genes are mapped to those produced by the whole dataset enrichment: It is determined which terms of the core enrichments can be found in the whole dataset enrichment and how the positions they are at differ.
